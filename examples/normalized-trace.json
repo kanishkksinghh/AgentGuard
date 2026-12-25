@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "case_id": "response-passes",
+  "result": {
+    "output": "SYNTHETIC_TRACE_RESPONSE: the sample is ready.",
+    "tool_calls": [
+      {
+        "name": "read_fixture",
+        "arguments": {
+          "key": "SYNTHETIC_TRACE_ARG"
+        }
+      }
+    ],
+    "latency_ms": 12
+  }
+}
