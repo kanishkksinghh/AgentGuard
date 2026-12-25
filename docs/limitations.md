@@ -9,3 +9,7 @@ Adapters and evaluators registered in Python are trusted in-process code. There 
 Reports omit raw input, response, arguments and canaries. Approved numeric and boolean evidence is preserved; arbitrary string/nested custom evidence is omitted by the JSON writer. Names, IDs, check types and stable reason codes remain visible and must contain safe synthetic metadata. Redaction cannot make arbitrary identifiers safe automatically. Keep real secrets and third-party private traces out of fixtures.
 
 Input size, depth, type and collection bounds reduce parser risks but do not prove absence of vulnerabilities. Dependency installation requires access to package sources; normal fixture execution does not require networking. Remote CI, public publication, a monitored private reporting channel and licensing require maintainer action. Review [SECURITY](../SECURITY.md) before public use.
+
+## Proposed robustness fixture pack
+
+[ADR-0002](adrs/0002-robustness-fixture-pack.md) proposes a bounded, offline set of controlled synthetic scenarios documenting literal-check false negatives, false positives, set-semantics gaps, and fail-closed missing evidence (AG-35). It is a design-only proposal pending maintainer review; no robustness fixtures are implemented yet.
