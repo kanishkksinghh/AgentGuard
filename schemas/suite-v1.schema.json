@@ -61,6 +61,15 @@
         },
         "mock_result": {
           "$ref": "#/$defs/AgentResult"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.-]{1,80}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tags",
+          "type": "array"
         }
       },
       "required": [

@@ -97,11 +97,14 @@ class Case(StrictModel):
     input: Annotated[str, Field(min_length=1, max_length=8000)]
     mock_result: AgentResult
     checks: Annotated[list[Check], Field(min_length=1, max_length=30)]
+    tags: Annotated[list[Identifier], Field(max_length=20)] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def unique_checks(self) -> "Case":
         if len({check.id for check in self.checks}) != len(self.checks):
             raise ValueError("Duplicate check identifiers")
+        if len(set(self.tags)) != len(self.tags):
+            raise ValueError("Duplicate case tags")
         return self
 
 
@@ -225,67 +228,4 @@ class EvidenceBudget(StrictModel):
     def consistent_byte_limits(self) -> "EvidenceBudget":
         if self.max_evidence_bytes > self.max_report_bytes:
             raise ValueError("Evidence byte budget cannot exceed report byte budget")
-        return self
-
-
-class SnapshotCaseCheck(StrictModel):
-    """Redacted per-check verdict record inside a regression snapshot."""
-
-    check_id: Identifier
-    check_type: Identifier
-    status: Status
-    reason_code: Identifier
-
-
-class SnapshotCase(StrictModel):
-    """Redacted per-case verdict record inside a regression snapshot."""
-
-    case_id: Identifier
-    status: Status
-    checks: Annotated[list[SnapshotCaseCheck], Field(min_length=1, max_length=30)]
-
-    @model_validator(mode="after")
-    def consistent_status(self) -> "SnapshotCase":
-        statuses = {check.status for check in self.checks}
-        expected = "ERROR" if "ERROR" in statuses else "FAIL" if "FAIL" in statuses else "PASS"
-        if self.status != expected:
-            raise ValueError("Inconsistent snapshot case status")
-        if len({check.check_id for check in self.checks}) != len(self.checks):
-            raise ValueError("Duplicate snapshot check identifiers")
-        return self
-
-
-class RegressionSnapshot(StrictModel):
-    """Versioned, deterministic, redacted regression baseline derived from SuiteReport."""
-
-    snapshot_version: Literal[1] = 1
-    report_schema_version: Literal[1] = 1
-    suite_name: Annotated[str, Field(min_length=1, max_length=128)]
-    adapter: Literal["mock"] = "mock"
-    counts: dict[str, int]
-    cases: Annotated[list[SnapshotCase], Field(min_length=1, max_length=100)]
-
-    @field_validator("snapshot_version", mode="before")
-    @classmethod
-    def exact_snapshot_version(cls, value: Any) -> Any:
-        if type(value) is not int or value != 1:
-            raise ValueError("Unsupported snapshot version")
-        return value
-
-    @field_validator("report_schema_version", mode="before")
-    @classmethod
-    def exact_report_version(cls, value: Any) -> Any:
-        if type(value) is not int or value != 1:
-            raise ValueError("Unsupported report schema version")
-        return value
-
-    @model_validator(mode="after")
-    def consistent_counts(self) -> "RegressionSnapshot":
-        if len({case.case_id for case in self.cases}) != len(self.cases):
-            raise ValueError("Duplicate snapshot case identifiers")
-        expected = {"pass": 0, "fail": 0, "error": 0, "total": len(self.cases)}
-        for case in self.cases:
-            expected[case.status.lower()] += 1
-        if self.counts != expected:
-            raise ValueError("Inconsistent snapshot counts")
         return self

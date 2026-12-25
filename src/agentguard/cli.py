@@ -35,6 +35,20 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="output report path (default: reports/run.json for json; required for junit)",
     )
+    run_parser.add_argument(
+        "--case",
+        dest="cases",
+        action="append",
+        default=None,
+        help="run only the specified case id (repeatable)",
+    )
+    run_parser.add_argument(
+        "--tag",
+        dest="tags",
+        action="append",
+        default=None,
+        help="run only cases matching this tag (repeatable; matches any listed tag)",
+    )
     args = parser.parse_args(argv)
     if args.command == "version":
         print(__version__)
@@ -60,7 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     output_path = args.out if args.out is not None else Path("reports/run.json")
     try:
         suite = load_suite(args.suite)
-        report = run_suite(suite, MockAdapter(), default_registry())
+        report = run_suite(
+            suite, MockAdapter(), default_registry(), case_ids=args.cases, tags=args.tags
+        )
         if args.format == "junit":
             write_junit_report(report, output_path)
         else:

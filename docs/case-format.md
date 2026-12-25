@@ -5,7 +5,7 @@ Use UTF-8 JSON (`.json`) or YAML (`.yaml`/`.yml`) with a top-level mapping. [pas
 | Object | Fields |
 |---|---|
 | Suite | `schema_version: 1`, `name`, `cases` (1–100) |
-| Case | unique `id`, `input` (1–8000 characters), `mock_result`, `checks` (1–30) |
+| Case | unique `id`, `input` (1–8000 characters), `mock_result`, `checks` (1–30), optional unique `tags` (0–20 identifiers) |
 | AgentResult | `output` (up to 16000 characters), `tool_calls` (up to 100), optional nonnegative finite `latency_ms` |
 | ToolCall | `name` (1–128 characters), `arguments` (JSON object, defaults to `{}`) |
 | Check | unique-per-case `id`, `type`, `params` (JSON object) |
