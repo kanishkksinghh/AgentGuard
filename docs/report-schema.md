@@ -32,3 +32,12 @@ inconsistent counts/verdicts, duplicate IDs, floating-point `1.0` versions and s
 JSON Schema integer semantics accept `1.0`; Python's exact version check rejects it. Run the
 model/runner validation as well. These tests do not certify general JSON Schema conformance
 or privacy of arbitrary input. No dependency or runtime behavior change is introduced.
+
+## Regression snapshot v1
+
+`RegressionSnapshot` (`snapshot_version: 1`) is a separate deterministic baseline format derived
+from `SuiteReport` (`report_schema_version: 1`) via `create_snapshot`, `write_snapshot`,
+`load_snapshot`, and `migrate_snapshot`. It omits `elapsed_ms`, `runner_version`, and
+per-check `evidence` for byte-identical serialization across runs while keeping
+`schemas/suite-report-v1.schema.json` unchanged. See [ADR-0004](adrs/0004-regression-snapshot-format.md)
+for the contract and migration rules.
