@@ -20,7 +20,7 @@ Report counts are case counts. Check statuses and stable reason codes appear und
 
 See the [versioned report JSON Schema](report-schema.md) for export instructions and Python-only validation limits.
 
-Optional redacted exporters in `agentguard.reporting`: `write_json_report`, `write_markdown_report`, and `write_junit_report`. `write_junit_report(report, path)` writes an atomic UTF-8 JUnit XML file containing case counts, escaped identifiers, safe reason codes, and allowlisted numeric/boolean evidence only (no raw fixture inputs, outputs, arguments, or exception text).
+Optional redacted exporters in `agentguard.reporting`: `write_json_report`, `write_markdown_report`, and `write_junit_report`. `write_junit_report(report, path)` writes an atomic UTF-8 JUnit XML file containing case counts (`tests`, `failures`, `errors`, `skipped="0"`), escaped identifiers, stripped XML 1.0 control characters, safe reason codes, and allowlisted numeric/boolean evidence only (no raw fixture inputs, outputs, arguments, or exception text). Checks within a case are emitted in deterministic `(ERROR before FAIL, check_id)` order, and invalid reports or I/O errors fail closed with `ReportWriteError("Report write failed.")` without overwriting an existing file. From the CLI, pass `--format junit --out <path>` (JSON remains the default regardless of file suffix; `--out` is required for JUnit; exit codes `0`/`1`/`2` are unchanged). See [limitations](limitations.md#junit-xml-exporter-limitations) for exporter boundaries.
 
 ## Evidence and report budgets
 
