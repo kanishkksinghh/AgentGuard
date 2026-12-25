@@ -20,4 +20,6 @@ Report counts are case counts. Check statuses and stable reason codes appear und
 
 See the [versioned report JSON Schema](report-schema.md) for export instructions and Python-only validation limits.
 
+Optional redacted exporters in `agentguard.reporting`: `write_json_report`, `write_markdown_report`, and `write_junit_report`. `write_junit_report(report, path)` writes an atomic UTF-8 JUnit XML file containing case counts, escaped identifiers, safe reason codes, and allowlisted numeric/boolean evidence only (no raw fixture inputs, outputs, arguments, or exception text).
+
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
