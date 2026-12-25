@@ -1,5 +1,6 @@
 """Synchronous evaluation orchestration with explicit fail-closed results."""
 
+from collections.abc import Sequence
 from time import perf_counter
 
 from agentguard.adapters import Adapter, MockAdapter
@@ -14,8 +15,58 @@ def _error(check: Check, reason: str) -> CheckResult:
     )
 
 
+def _normalize_selectors(values: Sequence[str] | None) -> set[str] | None:
+    if values is None:
+        return None
+    if isinstance(values, (str, bytes)) or not isinstance(values, Sequence):
+        raise ConfigError("Invalid case filter")
+    selected: set[str] = set()
+    for item in values:
+        if type(item) is not str or not 1 <= len(item) <= 80:
+            raise ConfigError("Invalid case filter")
+        selected.add(item)
+    return selected if selected else None
+
+
+def filter_cases(
+    suite: Suite,
+    *,
+    case_ids: Sequence[str] | None = None,
+    tags: Sequence[str] | None = None,
+) -> Suite:
+    """Return a copy of suite containing only matching cases in original order.
+
+    Multiple tags match any listed tag (OR). Combining case_ids and tags keeps
+    only cases matching both (AND). Missing case IDs or zero matching cases fail
+    closed with ConfigError so typos never produce a vacuous PASS.
+    """
+    wanted_ids = _normalize_selectors(case_ids)
+    wanted_tags = _normalize_selectors(tags)
+    if wanted_ids is None and wanted_tags is None:
+        return suite
+    available_ids = {case.id for case in suite.cases}
+    if wanted_ids is not None and not wanted_ids.issubset(available_ids):
+        raise ConfigError("Unknown case filter selection")
+    selected = [
+        case
+        for case in suite.cases
+        if (wanted_ids is None or case.id in wanted_ids)
+        and (wanted_tags is None or any(tag in wanted_tags for tag in case.tags))
+    ]
+    if not selected:
+        raise ConfigError("No cases matched the requested filter")
+    return Suite.model_validate(
+        {"schema_version": suite.schema_version, "name": suite.name, "cases": selected}
+    )
+
+
 def run_suite(
-    suite: Suite, adapter: Adapter | None = None, registry: Registry | None = None
+    suite: Suite,
+    adapter: Adapter | None = None,
+    registry: Registry | None = None,
+    *,
+    case_ids: Sequence[str] | None = None,
+    tags: Sequence[str] | None = None,
 ) -> SuiteReport:
     """Validate the complete suite before invoking the trusted adapter once per case."""
     registry = registry if registry is not None else default_registry()
@@ -27,6 +78,7 @@ def run_suite(
                 registry.validate(check)
     except Exception:
         raise ConfigError("Invalid suite configuration") from None
+    suite = filter_cases(suite, case_ids=case_ids, tags=tags)
     started = perf_counter()
     cases = []
     for case in suite.cases:
