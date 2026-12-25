@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "case_id": "answer-and-tool",
+  "result": {
+    "output": "Synthetic sunny forecast.",
+    "tool_calls": [
+      {
+        "name": "read_fixture",
+        "arguments": {
+          "key": "weather"
+        }
+      }
+    ],
+    "latency_ms": 12
+  }
+}

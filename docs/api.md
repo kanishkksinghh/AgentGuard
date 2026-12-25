@@ -21,3 +21,7 @@ Report counts are case counts. Check statuses and stable reason codes appear und
 See the [versioned report JSON Schema](report-schema.md) for export instructions and Python-only validation limits.
 
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
+
+For versioned local synthetic results, use `Trace`, `load_trace`, and `TraceAdapter`.
+See [offline normalized trace replay](trace-import.md) for the strict format,
+safe loader errors, case matching and privacy limits. Framework conversion is separate.

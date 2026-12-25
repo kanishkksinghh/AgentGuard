@@ -1,6 +1,6 @@
 """AgentGuard's offline fixture evaluation SDK."""
 
-from agentguard.adapters import Adapter, MockAdapter
+from agentguard.adapters import Adapter, MockAdapter, Trace, TraceAdapter, load_trace
 from agentguard.contracts import (
     AgentResult,
     Case,
@@ -31,6 +31,9 @@ __all__ = [
     "Suite",
     "SuiteReport",
     "ToolCall",
+    "Trace",
+    "TraceAdapter",
+    "load_trace",
     "default_registry",
     "load_suite",
     "run_suite",

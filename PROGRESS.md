@@ -100,3 +100,20 @@ Measured validation in the Codespaces environment (Python 3.14.2):
 - Mixed fixture executed from `/tmp`, outside the checkout: PASS 1 / FAIL 1 / ERROR 1 / TOTAL 3.
 
 This verifies the local AG-25 contribution. It does not claim remote CI, public publication, or PR completion. Public push/PR remains subject to repository-owner authorization.
+
+
+## AG-18 normalized trace replay verification
+
+Requester approved the strict version-1 envelope, load_trace and TraceAdapter API
+before implementation. No new dependency or suite/report/CLI change. Synthetic
+trace JSON fixtures, copied-result isolation, fixed safe loader errors, missing
+case ERROR and report privacy are covered. Framework conversion is separate AG-30.
+
+Measured locally on Python 3.13.7: 290 tests passed (47 focused trace tests); Ruff
+lint and format passed; pip check passed; sdist and wheel built. A fresh virtual
+environment installed the wheel outside the checkout with PYTHONPATH removed:
+trace replay passed, pip check passed, and passing/failing/error CLI examples
+returned 0/1/2. Sdist includes trace JSON fixtures. Themed docs regenerated with no
+asset differences. These are local results, not remote CI or maintainer approval.
+
+Material AI assistance: Codex. Human review and merge remain required.

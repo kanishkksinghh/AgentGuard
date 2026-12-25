@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "case_id": "answer-and-tool",
+  "result": {
+    "output": "Synthetic rain forecast.",
+    "tool_calls": [],
+    "latency_ms": 30
+  }
+}
