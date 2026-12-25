@@ -188,3 +188,41 @@ class SuiteReport(StrictModel):
         if self.counts != expected:
             raise ValueError("Inconsistent report counts")
         return self
+
+
+MAX_REPORT_BYTES_LIMIT = 10 * 1024 * 1024
+MAX_EVIDENCE_KEYS_PER_CHECK_LIMIT = 20
+MAX_TOTAL_EVIDENCE_KEYS_LIMIT = 60_000
+
+
+class EvidenceBudget(StrictModel):
+    """Trusted Python configuration bounding serialized report and evidence resources."""
+
+    max_report_bytes: Annotated[int, Field(ge=64, le=MAX_REPORT_BYTES_LIMIT)] = 8 * 1024 * 1024
+    max_evidence_bytes: Annotated[int, Field(ge=2, le=MAX_REPORT_BYTES_LIMIT)] = 4 * 1024 * 1024
+    max_evidence_keys_per_check: Annotated[
+        int, Field(ge=0, le=MAX_EVIDENCE_KEYS_PER_CHECK_LIMIT)
+    ] = MAX_EVIDENCE_KEYS_PER_CHECK_LIMIT
+    max_total_evidence_keys: Annotated[int, Field(ge=0, le=MAX_TOTAL_EVIDENCE_KEYS_LIMIT)] = (
+        MAX_TOTAL_EVIDENCE_KEYS_LIMIT
+    )
+    on_exceed: Literal["error", "truncate"] = "error"
+
+    @field_validator(
+        "max_report_bytes",
+        "max_evidence_bytes",
+        "max_evidence_keys_per_check",
+        "max_total_evidence_keys",
+        mode="before",
+    )
+    @classmethod
+    def exact_int(cls, value: Any) -> Any:
+        if type(value) is not int:
+            raise ValueError("Budget limits must be exact integers")
+        return value
+
+    @model_validator(mode="after")
+    def consistent_byte_limits(self) -> "EvidenceBudget":
+        if self.max_evidence_bytes > self.max_report_bytes:
+            raise ValueError("Evidence byte budget cannot exceed report byte budget")
+        return self

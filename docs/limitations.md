@@ -13,3 +13,7 @@ Input size, depth, type and collection bounds reduce parser risks but do not pro
 ## Proposed robustness fixture pack
 
 [ADR-0002](adrs/0002-robustness-fixture-pack.md) proposes a bounded, offline set of controlled synthetic scenarios documenting literal-check false negatives, false positives, set-semantics gaps, and fail-closed missing evidence (AG-35). It is a design-only proposal pending maintainer review; no robustness fixtures are implemented yet.
+
+## Evidence budget limitations
+
+`EvidenceBudget` ([ADR-0003](adrs/0003-configurable-evidence-budget.md)) is trusted Python configuration applied during JSON report serialization (`write_json_report` and `apply_evidence_budget`). It is not exposed in suite YAML/JSON or CLI flags, so untrusted fixtures cannot alter report limits. Truncation drops only allowlisted numeric/boolean evidence entries; it never drops cases, checks, or verdicts, and fails explicitly with `ReportBudgetError` if even empty-evidence serialization exceeds configured byte limits. Raw evidence dicts above 1,000 keys or non-dict values are rejected without exposing contents. The Markdown exporter (`write_markdown_report`) is not budgeted in this change.
