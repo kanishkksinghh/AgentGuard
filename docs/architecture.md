@@ -12,9 +12,7 @@ Planning files remain unchanged in AgentGuard_JCode. Codex native workers replac
 
 ## Proposed framework trace import
 
-[ADR-0001](adrs/0001-offline-framework-trace-import.md) proposes a bounded offline import
-contract and a candidate LangChain projection. It is a design-only proposal blocked on
-AG-18 and maintainer framework/contract approval; no importer is implemented by this ADR.
+[ADR-0001](adrs/0001-offline-framework-trace-import.md) defines the offline framework trace import contract. `agentguard.adapters.langchain_trace` implements the bounded `langchain-core` `AIMessage` JSON projection (`load_langchain_trace`, `normalize_langchain_trace`) returning `NormalizedTrace` without importing `langchain` or executing tool calls.
 
 ## Proposed controlled provider adapter
 

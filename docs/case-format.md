@@ -36,4 +36,6 @@ See the [suite editor schema](suite-schema.md) for the versioned JSON Schema, re
 
 `load_trace` accepts local `.json` files only, enforces the same 256 KiB / depth 16 / UTF-8 / duplicate-key / finite-number bounds as `load_suite`, and raises `ConfigError` with a fixed safe message on invalid or unreadable input. `TraceFixtureAdapter` replays validated traces by `case_id` with detached copies and `adapter = "mock"`; a missing `case_id` fails closed as `ERROR` (`adapter_error`) in `run_suite`. Missing `latency_ms` stays `None` (never inferred), so `max_latency_ms` returns `ERROR` (`latency_missing`). See [examples/normalized-trace.json](../examples/normalized-trace.json).
 
-Limitations: this is a single-result replay contract, not a chat session executor, framework-specific importer, live provider adapter, or security sandbox. Tool names and arguments remain inert metadata. Keep public identifiers (`case_id`, `suite_name`) synthetic.
+Limitations: this is a single-result replay contract, not a chat session executor, live provider adapter, or security sandbox. Tool names and arguments remain inert metadata. Keep public identifiers (`case_id`, `suite_name`) synthetic.
+
+For `langchain-core` `AIMessage` JSON projections (AG-30; [ADR-0001](adrs/0001-offline-framework-trace-import.md)), `agentguard.adapters` also provides `load_langchain_trace(path)` and `normalize_langchain_trace(trace)` returning `NormalizedTrace` without importing `langchain` or executing tools. See [examples/langchain-trace.json](../examples/langchain-trace.json).
