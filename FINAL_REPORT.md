@@ -172,3 +172,28 @@ Publication authorized on test/ag23-parser-properties after verifying maxcoder26
 through GitHub OAuth. This change is submitted for human review; local results do
 not constitute remote CI or maintainer approval.
 Material AI assistance: Codex; human review required.
+
+
+## AG-06 report schema validation follow-up
+
+The exporter/schema/guide already exist from merged upstream PR #25. This focused
+follow-up adds independent structural validation using the existing jsonschema dev
+extra, all-three-example acceptance, structural rejection cases, explicit tests
+of Python-only validator limits and real exporter-command reproducibility outside
+the checkout. No schema/exporter/model/dependency declaration changes. Two
+pre-existing Ruff formatting issues were fixed (blank line and quote formatting).
+
+Actual local results: Python 3.13.7, jsonschema 4.26.0; 29 focused report-schema tests
+passed; full suite 340 passed in 58.06 seconds with two existing Pydantic serializer
+warnings from malformed-evidence tests. Ruff lint/format and pip check passed;
+sdist/wheel built. A clean wheel environment outside the checkout, with PYTHONPATH
+removed, imported AgentGuard and returned passing/failing/error CLI exits 0/1/2;
+clean pip check passed. Themed docs regenerated with no asset changes. The original
+exporter and committed schema bytes remain unchanged. Local results are not remote
+CI or maintainer approval. The separate JUnit formatting check passed five tests.
+
+Prepared branch: test/ag06-report-schema-validation in the kaushcode fork checkout.
+Publication authorized after verifying kaushcode through GitHub OAuth. This
+change is submitted for human review; no merge or remote CI success is claimed.
+Original exporter authorship remains credited to PR #25. Material AI assistance:
+Codex at the requester's direction; human review and merge remain required.

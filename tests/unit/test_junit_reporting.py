@@ -104,7 +104,7 @@ def test_parse_junit_totals_and_error_fail_semantics(tmp_path):
 
 
 def test_xml_escaping_and_control_char_stripping(tmp_path):
-    tricky_name = 'suite <1> & "quote" \'apos\' \x00\x07\x0b'
+    tricky_name = "suite <1> & \"quote\" 'apos' \x00\x07\x0b"
     target = tmp_path / "escaped.xml"
     write_junit_report(mixed_report(suite_name=tricky_name), target)
 
@@ -112,7 +112,7 @@ def test_xml_escaping_and_control_char_stripping(tmp_path):
     assert "&lt;1&gt;" in text
     assert "&amp;" in text
     root = ET.fromstring(text)
-    assert root.attrib["name"] == 'suite <1> & "quote" \'apos\' '
+    assert root.attrib["name"] == "suite <1> & \"quote\" 'apos' "
 
 
 def test_privacy_redaction_against_mixed_example(tmp_path):

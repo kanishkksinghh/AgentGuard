@@ -9,7 +9,6 @@ from agentguard.reporting.json_report import (
 from agentguard.reporting.junit_report import write_junit_report
 from agentguard.reporting.markdown_report import write_markdown_report
 
-
 __all__ = [
     "DEFAULT_EVIDENCE_BUDGET",
     "EvidenceBudget",
