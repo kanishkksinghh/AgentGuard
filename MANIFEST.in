@@ -1,6 +1,6 @@
 include README.md FINAL_REPORT.md PROGRESS.md COORDINATION.md ROADMAP.md RELEASE_CHECKLIST.md TEST_RELEASE.md
 include CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md COMMUNITY_BACKLOG.md
-recursive-include examples *.yaml
+recursive-include examples *.yaml *.json
 recursive-include docs *.md *.jpg *.json *.xml
 recursive-include tests *.py
 recursive-include .github *.yml *.md

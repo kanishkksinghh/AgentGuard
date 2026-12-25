@@ -20,3 +20,16 @@ Cases:
 ERROR takes precedence over FAIL when determining the suite exit status. Therefore, this mixed suite exits with code 2, not 1.
 
 This fixture is synthetic documentation and test data. It makes no performance, security benchmark, or real-provider claims.
+
+## Normalized trace fixture example
+
+[normalized-trace.json](normalized-trace.json) is a minimal schema v1 trace for `load_trace` and `TraceFixtureAdapter`:
+
+    from agentguard import load_suite, run_suite
+    from agentguard.adapters import TraceFixtureAdapter, load_trace
+
+    trace = load_trace("examples/normalized-trace.json")
+    suite = load_suite("examples/mixed.yaml")
+    report = run_suite(suite, TraceFixtureAdapter([trace]))
+
+In this snippet, `response-passes` evaluates against the imported trace (`PASS`), while cases absent from the trace adapter fail closed with `ERROR` (`adapter_error`). No tool calls are executed and no network access occurs.

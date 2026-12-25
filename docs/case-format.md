@@ -23,3 +23,17 @@ On invalid input, the CLI returns 2 and creates no new report. Existing files re
 For a runnable example covering PASS, FAIL, and ERROR in one suite, see [mixed.yaml](../examples/mixed.yaml) and the [examples guide](../examples/README.md). It demonstrates ERROR taking precedence over FAIL in the aggregate CLI exit status.
 
 See the [suite editor schema](suite-schema.md) for the versioned JSON Schema, regeneration command and validation limitations.
+
+## Normalized trace fixture v1
+
+`agentguard.adapters` provides `NormalizedTrace`, `load_trace(path)`, and `TraceFixtureAdapter(traces)` for importing inert, pre-normalized single-result JSON fixtures (AG-18; aligned with [ADR-0001](adrs/0001-offline-framework-trace-import.md)).
+
+| Field | Type / constraint |
+|---|---|
+| `schema_version` | exact integer `1` |
+| `case_id` | identifier matching `[A-Za-z0-9_.-]{1,80}` |
+| `result` | `AgentResult` (`output` 0–16000 chars, ordered `tool_calls` 0–100, optional finite nonnegative `latency_ms`) |
+
+`load_trace` accepts local `.json` files only, enforces the same 256 KiB / depth 16 / UTF-8 / duplicate-key / finite-number bounds as `load_suite`, and raises `ConfigError` with a fixed safe message on invalid or unreadable input. `TraceFixtureAdapter` replays validated traces by `case_id` with detached copies and `adapter = "mock"`; a missing `case_id` fails closed as `ERROR` (`adapter_error`) in `run_suite`. Missing `latency_ms` stays `None` (never inferred), so `max_latency_ms` returns `ERROR` (`latency_missing`). See [examples/normalized-trace.json](../examples/normalized-trace.json).
+
+Limitations: this is a single-result replay contract, not a chat session executor, framework-specific importer, live provider adapter, or security sandbox. Tool names and arguments remain inert metadata. Keep public identifiers (`case_id`, `suite_name`) synthetic.

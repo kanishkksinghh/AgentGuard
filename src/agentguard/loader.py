@@ -51,22 +51,28 @@ def _constant(_: str) -> Any:
     raise ConfigError("Non-finite JSON number")
 
 
+def _read_document(path: str | Path, *, allowed_suffixes: tuple[str, ...]) -> Any:
+    """Read a bounded UTF-8 JSON or YAML document without executing fixture content."""
+    source = Path(path)
+    if source.suffix.lower() not in allowed_suffixes:
+        raise ConfigError("Unsupported configuration format")
+    with source.open("rb") as stream:
+        data = stream.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ConfigError("Configuration exceeds size limit")
+    text = data.decode("utf-8")
+    if source.suffix.lower() == ".json":
+        payload = json.loads(text, object_pairs_hook=_pairs, parse_constant=_constant)
+    else:
+        payload = yaml.load(text, Loader=_SafeLoader)
+    validate_json(payload)
+    return payload
+
+
 def load_suite(path: str | Path, registry: "Registry | None" = None) -> Suite:
     """Load and validate a suite, including check parameters, before execution."""
     try:
-        source = Path(path)
-        with source.open("rb") as stream:
-            data = stream.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise ConfigError("Configuration exceeds size limit")
-        text = data.decode("utf-8")
-        if source.suffix.lower() == ".json":
-            payload = json.loads(text, object_pairs_hook=_pairs, parse_constant=_constant)
-        elif source.suffix.lower() in (".yaml", ".yml"):
-            payload = yaml.load(text, Loader=_SafeLoader)
-        else:
-            raise ConfigError("Suite must be JSON or YAML")
-        validate_json(payload)
+        payload = _read_document(path, allowed_suffixes=(".json", ".yaml", ".yml"))
         suite = Suite.model_validate(payload)
         if registry is None:
             from agentguard.evaluators.registry import default_registry
