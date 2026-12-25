@@ -15,3 +15,10 @@ Planning files remain unchanged in AgentGuard_JCode. Codex native workers replac
 [ADR-0001](adrs/0001-offline-framework-trace-import.md) proposes a bounded offline import
 contract and a candidate LangChain projection. It is a design-only proposal blocked on
 AG-18 and maintainer framework/contract approval; no importer is implemented by this ADR.
+
+## Proposed controlled provider adapter
+
+[ADR-0002](adrs/0002-controlled-provider-adapter.md) proposes an opt-in, mock-only-default
+controlled provider adapter contract with explicit authorization, budget, timeout,
+cancellation, and credential-isolation boundaries. It is a design-only proposal awaiting
+maintainer review and separate authorization; no provider implementation is added by this ADR.
