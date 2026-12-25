@@ -20,4 +20,16 @@ Report counts are case counts. Check statuses and stable reason codes appear und
 
 See the [versioned report JSON Schema](report-schema.md) for export instructions and Python-only validation limits.
 
+## Evidence and report budgets
+
+Trusted Python callers may pass an `EvidenceBudget` to `write_json_report(report, path, *, budget=None)` or `apply_evidence_budget(report, budget=None)` (exported from `agentguard.reporting`, with `EvidenceBudget` defined in `agentguard.contracts`). Budgets are never read from untrusted suite files.
+
+- `max_report_bytes` (default `8 * 1024 * 1024`, bounds `64..10 * 1024 * 1024`): maximum UTF-8 byte length of the serialized JSON report including the trailing newline.
+- `max_evidence_bytes` (default `4 * 1024 * 1024`, bounds `2..10 * 1024 * 1024`, must be `<= max_report_bytes`): maximum sum of compact UTF-8 JSON bytes (`sort_keys=True, separators=(",", ":")`) across every check's redacted evidence object.
+- `max_evidence_keys_per_check` (default `20`, bounds `0..20`): maximum allowlisted evidence keys retained per check.
+- `max_total_evidence_keys` (default `60_000`, bounds `0..60_000`): maximum allowlisted evidence keys retained across all cases and checks.
+- `on_exceed` (default `"error"`): `"error"` fails closed with `ReportBudgetError` (a subclass of `ReportWriteError` with a fixed content-free message) without overwriting existing files; `"truncate"` deterministically drops optional evidence entries in priority order (`ERROR` -> `FAIL` -> `PASS`, then `case_id`, `check_id`, and sorted key order) while preserving every case, check, status, reason code, and count. If even empty `{}` evidence exceeds `max_evidence_bytes` or `max_report_bytes`, `ReportBudgetError` is still raised.
+
+Redaction runs before budget counting, so disallowed keys, raw strings, nested values, non-finite numbers, and oversized numbers are stripped first and never counted or exported. See [ADR-0003](adrs/0003-configurable-evidence-budget.md) for design details.
+
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
