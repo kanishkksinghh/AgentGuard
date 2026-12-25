@@ -354,6 +354,53 @@
             "params"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z0-9_.-]{1,80}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "contiguous",
+                    "exact",
+                    "subsequence"
+                  ],
+                  "type": "string"
+                },
+                "names": {
+                  "items": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "names",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "type": {
+              "const": "tool_sequence"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "params"
+          ],
+          "type": "object"
         }
       ],
       "title": "Built-in Check"

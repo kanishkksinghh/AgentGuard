@@ -12,12 +12,15 @@ numbers are rejected before the adapter runs.
 | required_tools | `names`: 1–100 unique tool names | every name observed | required_tools_missing |
 | allowed_tools | `names`: 0–100 unique tool names | observed names are a subset | tools_not_allowed |
 | forbidden_tools | `names`: 1–100 unique tool names | no name observed | forbidden_tools_present |
+| tool_sequence | `names`: 1–100 tool names (duplicates allowed), `mode`: `exact` \| `contiguous` \| `subsequence` | expected call sequence observed in order | tool_sequence_mismatch |
 | no_canary | `value`: 1–16000 characters | literal absent from output and arguments | canary_present |
 | max_tool_calls | `limit`: integer 0–9223372036854775807 | call count <= limit | tool_count_exceeded |
 | max_latency_ms | `limit`: finite nonnegative number | declared latency <= limit | latency_exceeded |
 
-Tool names contain 1–128 characters. Tool checks use sets; repeated calls still count
-separately for `max_tool_calls`. An empty allowlist permits no calls. Missing latency
+Tool names contain 1–128 characters. `required_tools`, `allowed_tools`, and
+`forbidden_tools` use sets; `tool_sequence` checks call order and preserves repeated
+names. Repeated calls also count separately for `max_tool_calls`. An empty allowlist
+permits no calls. Missing latency
 gives ERROR with reason `latency_missing`; it never gives PASS. Limits include equality.
 Boolean values are rejected as numbers. Evidence contains only bounded counts and
 booleans; names, parameters, response text, canaries, and exception text are excluded.
@@ -57,3 +60,20 @@ PASS reason: `response_equal`; FAIL reason: `response_not_equal`. Evidence conta
 are rejected before execution (CLI exit 2, no fresh report). An adapter/evaluator exception
 returns safe ERROR through the existing runner; it never becomes a mismatch or false PASS.
 See `examples/exact-match.yaml`. This literal check does not establish semantic correctness.
+
+## Tool call sequence matching
+
+`tool_sequence` accepts exactly two parameters: `names` (a non-empty list of 1–100 UTF-8
+tool names, each 1–128 characters; duplicates are permitted) and `mode` (`exact`,
+`contiguous`, or `subsequence`). Empty `names` lists are rejected before execution
+(CLI exit 2, no fresh report). Observed empty tool lists return FAIL when `names` is valid.
+
+- `exact`: observed call names match `names` with the same length, order, and repetitions.
+- `contiguous`: `names` appears as an uninterrupted slice within observed calls.
+- `subsequence`: `names` appears in order within observed calls, allowing extra calls in between.
+
+PASS reason: `tool_sequence_matched`; FAIL reason: `tool_sequence_mismatch`. Evidence contains
+only `matched` (bool), `observed_count`, and `missing_count` (`len(names) - matched_prefix_length`),
+never tool names or arguments. For `exact` mode with extra trailing calls, `matched` is `false`
+and `missing_count` is `0`. See `examples/tool-sequence.yaml`. This check validates call-name
+metadata only; it does not inspect arguments or execute tools.

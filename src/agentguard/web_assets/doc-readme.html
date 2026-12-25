@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Readme / AgentGuard</title><link rel="stylesheet" href="/app.css"></head><body><main class="docs-shell"><a class="docs-back" href="/">[ ← BACK TO CONSOLE ]</a><p class="eyebrow">AGENTGUARD / FIELD MANUAL</p><h1>Readme</h1><nav class="docs-nav" aria-label="Documentation"><a href="/docs/readme">Readme</a><a href="/docs/contributing">Contributing</a><a href="/docs/security">Security</a><a href="/docs/code_of_conduct">Code Of Conduct</a><a href="/docs/community_backlog">Community Backlog</a><a href="/docs/roadmap">Roadmap</a><a href="/docs/changelog">Changelog</a><a href="/docs/community_readiness_report">Community Readiness Report</a></nav><article><h2>AgentGuard</h2>
 <p>![AgentGuard console](docs/assets/console-preview.jpg)</p>
 <p>[Contribute](CONTRIBUTING.md) · [Community tasks](COMMUNITY_BACKLOG.md) · [MIT license](LICENSE)</p>
-<p>Test agent behaviour before you trust it. AgentGuard is a Python SDK and CLI for repeatable checks of synthetic local agent results. It checks response substrings and exact equality, required/allowed/forbidden tool names, synthetic canary disclosure, tool-call counts and declared latency. Tool calls in fixtures are inert metadata.</p>
+<p>Test agent behaviour before you trust it. AgentGuard is a Python SDK and CLI for repeatable checks of synthetic local agent results. It checks response substrings and exact equality, required/allowed/forbidden tool names, ordered tool sequences, synthetic canary disclosure, tool-call counts and declared latency. Tool calls in fixtures are inert metadata.</p>
 <h3>How to contribute</h3>
 <p>Contributions are welcome: fix a bug, improve documentation, add regression tests, or propose an evaluator or integration.</p>
 <p>1. Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and the [code of conduct](CODE_OF_CONDUCT.md). Choose a task from the [community backlog](COMMUNITY_BACKLOG.md) or [open an issue](https://github.com/kanishkksinghh/AgentGuard-/issues) to discuss your idea.</p>
@@ -58,7 +58,7 @@ agentguard version
 agentguard run examples/passing.yaml --out reports/pass.json
 
 </code></pre>
-<p>The passing example checks the original seven builtins. `examples/exact-match.yaml` demonstrates the additional full-response equality check (including an empty response). To exercise the other outcomes, run each command separately:</p>
+<p>The passing example checks the original seven builtins. `examples/exact-match.yaml` demonstrates the full-response equality check (including an empty response), and `examples/tool-sequence.yaml` demonstrates ordered `exact`, `contiguous`, and `subsequence` tool-call matching. To exercise the other outcomes, run each command separately:</p>
 <pre><code>
 agentguard run examples/failing.yaml --out reports/fail.json
 

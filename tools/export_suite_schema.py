@@ -23,6 +23,16 @@ def parameter_schemas() -> dict[str, dict]:
     }
     allowed = copy.deepcopy(names)
     allowed["minItems"] = 0
+    sequence_names = {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {"type": "string", "minLength": 1, "maxLength": 128},
+    }
+    sequence_mode = {
+        "type": "string",
+        "enum": ["contiguous", "exact", "subsequence"],
+    }
     values = {
         "contains": ("text", text),
         "exact_match": ("text", {"type": "string", "minLength": 0, "maxLength": 16000}),
@@ -33,9 +43,7 @@ def parameter_schemas() -> dict[str, dict]:
         "max_tool_calls": ("limit", {"type": "integer", "minimum": 0, "maximum": 2**63 - 1}),
         "max_latency_ms": ("limit", {"type": "number", "minimum": 0}),
     }
-    if set(values) != set(default_registry().types):
-        raise ValueError("Update the suite schema for changed built-in checks")
-    return {
+    schemas = {
         name: {
             "type": "object",
             "additionalProperties": False,
@@ -44,6 +52,18 @@ def parameter_schemas() -> dict[str, dict]:
         }
         for name, (key, value) in values.items()
     }
+    schemas["tool_sequence"] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["names", "mode"],
+        "properties": {
+            "names": sequence_names,
+            "mode": sequence_mode,
+        },
+    }
+    if set(schemas) != set(default_registry().types):
+        raise ValueError("Update the suite schema for changed built-in checks")
+    return schemas
 
 
 def build_schema() -> dict:
