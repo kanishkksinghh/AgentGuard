@@ -20,6 +20,8 @@ Report counts are case counts. Check statuses and stable reason codes appear und
 
 See the [versioned report JSON Schema](report-schema.md) for export instructions and Python-only validation limits.
 
+Optional redacted exporters in `agentguard.reporting`: `write_json_report`, `write_markdown_report`, and `write_junit_report`. `write_junit_report(report, path)` writes an atomic UTF-8 JUnit XML file containing case counts, escaped identifiers, safe reason codes, and allowlisted numeric/boolean evidence only (no raw fixture inputs, outputs, arguments, or exception text).
+
 ## Evidence and report budgets
 
 Trusted Python callers may pass an `EvidenceBudget` to `write_json_report(report, path, *, budget=None)` or `apply_evidence_budget(report, budget=None)` (exported from `agentguard.reporting`, with `EvidenceBudget` defined in `agentguard.contracts`). Budgets are never read from untrusted suite files.
@@ -33,3 +35,4 @@ Trusted Python callers may pass an `EvidenceBudget` to `write_json_report(report
 Redaction runs before budget counting, so disallowed keys, raw strings, nested values, non-finite numbers, and oversized numbers are stripped first and never counted or exported. See [ADR-0003](adrs/0003-configurable-evidence-budget.md) for design details.
 
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
+
