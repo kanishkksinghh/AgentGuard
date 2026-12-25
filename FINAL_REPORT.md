@@ -146,3 +146,29 @@ Measured in GitHub Codespaces on Python 3.14.2:
 - Mixed fixture executed outside the checkout with expected counts: PASS 1 / FAIL 1 / ERROR 1 / TOTAL 3.
 
 These results are scoped to the local AG-25 contribution and current Codespaces environment. They do not establish remote CI results or public release readiness. Public push and PR remain pending repository-owner authorization.
+
+
+## AG-23 bounded parser properties
+
+Requester approved hypothesis>=6.100,<7 as a development-only dependency before
+implementation. Seven offline properties use seeds 2301-2307, max_examples=40,
+bounded strings/collections/depth, fresh temporary directories, no example database
+and no health-check suppression. Runtime code and public APIs are unchanged.
+
+Actual verification: Python 3.13.7, Hypothesis 6.179.0, Pydantic 2.14.4, PyYAML 6.0.5.
+257 tests passed in 56.45 seconds; all seven properties reported 40 passing
+generated examples, with zero failing examples. Hypothesis also reported internal
+invalid generation attempts; none are hidden pytest skips. No product defect was
+discovered in these bounded samples, so no new defect regression is claimed.
+Ruff lint/format, pip check, sdist/wheel build and git diff checks passed.
+A fresh wheel-only environment outside the checkout, without PYTHONPATH, imported
+AgentGuard with Hypothesis absent, passed pip check, and returned CLI example exits
+0/1/2. Wheel metadata marks Hypothesis only for the dev extra. Themed documentation
+was regenerated with no asset changes. Failure reproduction and limits are in
+docs/parser-property-tests.md; synthetic property failures must become minimized
+explicit regressions if a defect is discovered later.
+
+Publication authorized on test/ag23-parser-properties after verifying maxcoder26
+through GitHub OAuth. This change is submitted for human review; local results do
+not constitute remote CI or maintainer approval.
+Material AI assistance: Codex; human review required.
