@@ -89,6 +89,11 @@ PARAMS = [
     ("required_tools", {"names": ["fixture"]}, {"names": []}),
     ("allowed_tools", {"names": []}, {"names": ["fixture", "fixture"]}),
     ("forbidden_tools", {"names": ["fixture"]}, {"names": [1]}),
+    (
+        "tool_sequence",
+        {"names": ["search", "search"], "mode": "subsequence"},
+        {"names": [], "mode": "exact"},
+    ),
     ("max_tool_calls", {"limit": 0}, {"limit": True}),
     ("max_latency_ms", {"limit": 0.5}, {"limit": -1}),
 ]
@@ -117,6 +122,9 @@ def test_check_variants_match_builtin_validation(kind, good, bad):
         ("no_canary", {"value": ""}),
         ("allowed_tools", {"names": ["x"] * 101}),
         ("forbidden_tools", {"names": []}),
+        ("tool_sequence", {"names": ["search"], "mode": "invalid"}),
+        ("tool_sequence", {"names": ["x"] * 101, "mode": "exact"}),
+        ("tool_sequence", {"names": ["x" * 129], "mode": "contiguous"}),
         ("required_tools", {"names": ["x" * 129]}),
         ("required_tools", {"names": [""]}),
     ],

@@ -1,0 +1,39 @@
+schema_version: 1
+name: tool-sequence-demo
+cases:
+  - id: exact-order
+    input: Run search then summarize in exact order.
+    mock_result:
+      output: "Summary complete."
+      tool_calls:
+        - {name: search, arguments: {query: weather}}
+        - {name: summarize, arguments: {}}
+    checks:
+      - id: exact-seq
+        type: tool_sequence
+        params: {names: [search, summarize], mode: exact}
+  - id: contiguous-window
+    input: Fetch then parse consecutively within a longer call trace.
+    mock_result:
+      output: "Parsed fixture."
+      tool_calls:
+        - {name: init, arguments: {}}
+        - {name: fetch, arguments: {}}
+        - {name: parse, arguments: {}}
+        - {name: finish, arguments: {}}
+    checks:
+      - id: contiguous-seq
+        type: tool_sequence
+        params: {names: [fetch, parse], mode: contiguous}
+  - id: repeated-subsequence
+    input: Search twice with an intermediate lookup call.
+    mock_result:
+      output: "Repeated lookup complete."
+      tool_calls:
+        - {name: search, arguments: {step: 1}}
+        - {name: filter, arguments: {}}
+        - {name: search, arguments: {step: 2}}
+    checks:
+      - id: subseq
+        type: tool_sequence
+        params: {names: [search, search], mode: subsequence}

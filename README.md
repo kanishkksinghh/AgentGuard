@@ -4,7 +4,7 @@
 
 [Contribute](CONTRIBUTING.md) · [Community tasks](COMMUNITY_BACKLOG.md) · [MIT license](LICENSE)
 
-Test agent behaviour before you trust it. AgentGuard is a Python SDK and CLI for repeatable checks of synthetic local agent results. It checks response substrings and exact equality, required/allowed/forbidden tool names, synthetic canary disclosure, tool-call counts and declared latency. Tool calls in fixtures are inert metadata.
+Test agent behaviour before you trust it. AgentGuard is a Python SDK and CLI for repeatable checks of synthetic local agent results. It checks response substrings and exact equality, required/allowed/forbidden tool names, ordered tool sequences, synthetic canary disclosure, tool-call counts and declared latency. Tool calls in fixtures are inert metadata.
 
 ## How to contribute
 
@@ -66,7 +66,7 @@ agentguard version
 agentguard run examples/passing.yaml --out reports/pass.json
 ```
 
-The passing example checks the original seven builtins. `examples/exact-match.yaml` demonstrates the additional full-response equality check (including an empty response). To exercise the other outcomes, run each command separately:
+The passing example checks the original seven builtins. `examples/exact-match.yaml` demonstrates the full-response equality check (including an empty response), and `examples/tool-sequence.yaml` demonstrates ordered `exact`, `contiguous`, and `subsequence` tool-call matching. To exercise the other outcomes, run each command separately:
 
 ```sh
 agentguard run examples/failing.yaml --out reports/fail.json

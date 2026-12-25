@@ -21,6 +21,13 @@ from agentguard.evaluators import CheckValidationError, Registry, default_regist
         ("required_tools", {"names": [""]}),
         ("required_tools", {"names": ["x" * 129]}),
         ("allowed_tools", {"names": [str(i) for i in range(101)]}),
+        ("tool_sequence", {"names": []}),
+        ("tool_sequence", {"names": [], "mode": "exact"}),
+        ("tool_sequence", {"names": ["search"], "mode": "unknown"}),
+        ("tool_sequence", {"names": ["search"]}),
+        ("tool_sequence", {"names": ["search"], "mode": "exact", "extra": True}),
+        ("tool_sequence", {"names": [""], "mode": "subsequence"}),
+        ("tool_sequence", {"names": [1], "mode": "contiguous"}),
         ("max_tool_calls", {"limit": True}),
         ("max_tool_calls", {"limit": 1.0}),
         ("max_tool_calls", {"limit": -1}),
@@ -45,7 +52,7 @@ def test_nonfinite_parameter_rejected_even_constructed_sdk_check(limit):
 
 def test_duplicate_unknown_and_fresh_defaults():
     registry = default_registry()
-    assert len(registry.types) == 8
+    assert len(registry.types) == 9
     with pytest.raises(ValueError, match="already registered"):
         registry.register("contains", lambda c, r: None, lambda p: None)
     registry.register("custom", lambda c, r: None, lambda p: None)

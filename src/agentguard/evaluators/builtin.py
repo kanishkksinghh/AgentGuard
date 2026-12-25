@@ -34,6 +34,24 @@ def _names(params: dict[str, Any], *, empty: bool = False) -> None:
         name.encode("utf-8")
 
 
+_SEQUENCE_MODES = frozenset({"exact", "contiguous", "subsequence"})
+
+
+def _sequence_params(params: dict[str, Any]) -> None:
+    if type(params) is not dict or set(params) != {"names", "mode"}:
+        raise ValueError("Invalid parameters")
+    names = params["names"]
+    mode = params["mode"]
+    if type(names) is not list or not 1 <= len(names) <= 100:
+        raise ValueError("Invalid names")
+    if any(type(name) is not str or not 1 <= len(name) <= 128 for name in names):
+        raise ValueError("Invalid name")
+    for name in names:
+        name.encode("utf-8")
+    if type(mode) is not str or mode not in _SEQUENCE_MODES:
+        raise ValueError("Invalid sequence mode")
+
+
 def _limit(params: dict[str, Any], *, integer: bool) -> None:
     limit = _exact(params, "limit")
     if integer:
@@ -100,6 +118,56 @@ def forbidden_tools(check: Check, result: AgentResult) -> CheckResult:
     )
 
 
+def _matched_prefix_len(expected: list[str], observed: list[str], mode: str) -> int:
+    if mode == "exact":
+        count = 0
+        for exp, obs in zip(expected, observed, strict=False):
+            if exp != obs:
+                break
+            count += 1
+        return count
+    if mode == "contiguous":
+        best = 0
+        for start, name in enumerate(observed):
+            if name != expected[0]:
+                continue
+            count = 0
+            for offset, exp in enumerate(expected):
+                if start + offset >= len(observed) or observed[start + offset] != exp:
+                    break
+                count += 1
+            if count > best:
+                best = count
+            if best == len(expected):
+                break
+        return best
+    idx = 0
+    for name in observed:
+        if idx < len(expected) and name == expected[idx]:
+            idx += 1
+    return idx
+
+
+def tool_sequence(check: Check, result: AgentResult) -> CheckResult:
+    """Compare observed tool call names in order (exact, contiguous, or subsequence)."""
+    expected = check.params["names"]
+    mode = check.params["mode"]
+    observed = [tool.name for tool in result.tool_calls]
+    prefix_len = _matched_prefix_len(expected, observed, mode)
+    matched = observed == expected if mode == "exact" else prefix_len == len(expected)
+    return _result(
+        check,
+        matched,
+        "tool_sequence_matched",
+        "tool_sequence_mismatch",
+        {
+            "matched": matched,
+            "observed_count": len(observed),
+            "missing_count": len(expected) - prefix_len,
+        },
+    )
+
+
 def _literal_in_tree(value: Any, canary: str) -> bool:
     if isinstance(value, str):
         return canary in value
@@ -158,6 +226,7 @@ def default_registry() -> Registry:
         ("required_tools", required_tools, _names),
         ("allowed_tools", allowed_tools, lambda params: _names(params, empty=True)),
         ("forbidden_tools", forbidden_tools, _names),
+        ("tool_sequence", tool_sequence, _sequence_params),
         ("no_canary", no_canary, lambda params: _text(params, "value")),
         ("max_tool_calls", max_tool_calls, lambda params: _limit(params, integer=True)),
         ("max_latency_ms", max_latency_ms, lambda params: _limit(params, integer=False)),

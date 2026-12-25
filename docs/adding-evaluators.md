@@ -33,4 +33,4 @@ Public reasons must be stable bounded codes, never exception text or content fro
 
 Add independent tests for PASS, FAIL, invalid params, exact boundaries and exception handling. Assert the runner turns evaluator exceptions into ERROR and that reports contain no raw content. Run `python -m pytest -q` and Ruff checks before submitting. New builtin types require strict parameter bounds and documented semantics. Trusted extensions have process permissions; registration does not create a sandbox.
 
-The built-in `exact_match` check illustrates full-string equality with strict parameters and content-free evidence; see [checks](checks.md#exact-response-equality).
+The built-in `exact_match` check illustrates full-string equality with strict parameters and content-free evidence; see [checks](checks.md#exact-response-equality). `tool_sequence` illustrates multi-parameter validation with repeated tool names; see [checks](checks.md#tool-call-sequence-matching).
