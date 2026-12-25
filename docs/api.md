@@ -34,5 +34,9 @@ Trusted Python callers may pass an `EvidenceBudget` to `write_json_report(report
 
 Redaction runs before budget counting, so disallowed keys, raw strings, nested values, non-finite numbers, and oversized numbers are stripped first and never counted or exported. See [ADR-0003](adrs/0003-configurable-evidence-budget.md) for design details.
 
+## Proposed regression snapshot format
+
+[ADR-0004](adrs/0004-regression-snapshot-format.md) proposes a versioned, redacted regression snapshot contract and migration policy (AG-31). It is a design-only proposal blocked on AG-20 and maintainer review; no snapshot API is implemented yet.
+
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
 
