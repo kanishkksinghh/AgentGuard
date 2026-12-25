@@ -1,5 +1,8 @@
 # Verification map
 
+See [bounded parser property tests](docs/parser-property-tests.md) for deterministic
+seeds, resource limits and failure reproduction when running the development suite.
+
 The unchanged mandatory acceptance specification is [planning TEST_RELEASE](docs/planning/TEST_RELEASE.md). Executed results are in [release evidence](docs/release-evidence.md) and [final report](FINAL_REPORT.md).
 
 Run from the main root using the local virtual environment:
