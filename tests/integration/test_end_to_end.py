@@ -297,3 +297,106 @@ def test_mixed_verdict_cli_aggregation_redaction_and_repeatability(tmp_path):
         "MIXED_PRIVATE_ARGUMENT_FAIL",
     )
     assert all(value not in serialized for value in private_values)
+
+
+@pytest.mark.parametrize(
+    "example,exit_code,tests,failures,errors",
+    [
+        ("passing", 0, "1", "0", "0"),
+        ("failing", 1, "1", "1", "0"),
+        ("error", 2, "1", "0", "1"),
+        ("mixed", 2, "3", "1", "1"),
+    ],
+)
+def test_cli_junit_examples_exit_codes_and_xml_totals(
+    tmp_path, example, exit_code, tests, failures, errors
+):
+    import xml.etree.ElementTree as ET
+
+    report = tmp_path / f"{example}.xml"
+    result = cli(
+        "run",
+        ROOT / "examples" / f"{example}.yaml",
+        "--format",
+        "junit",
+        "--out",
+        report,
+        cwd=tmp_path,
+    )
+    assert result.returncode == exit_code, result.stderr
+    xml_text = report.read_text(encoding="utf-8")
+    root = ET.fromstring(xml_text)
+    assert root.tag == "testsuite"
+    assert root.attrib["tests"] == tests
+    assert root.attrib["failures"] == failures
+    assert root.attrib["errors"] == errors
+    assert root.attrib["skipped"] == "0"
+
+    if example == "mixed":
+        for marker in (
+            "MIXED_PRIVATE_PROMPT_PASS",
+            "MIXED_PRIVATE_PROMPT_FAIL",
+            "MIXED_PRIVATE_PROMPT_ERROR",
+            "MIXED_PRIVATE_RESPONSE_PASS",
+            "MIXED_PRIVATE_RESPONSE_FAIL",
+            "MIXED_PRIVATE_RESPONSE_ERROR",
+            "MIXED_PRIVATE_ARGUMENT_FAIL",
+            "delete_fixture",
+        ):
+            assert marker not in xml_text
+        cases = root.findall("testcase")
+        assert [c.attrib["name"] for c in cases] == [
+            "response-passes",
+            "forbidden-tool-fails",
+            "missing-latency-errors",
+        ]
+        assert list(cases[0]) == []
+        assert [n.tag for n in cases[1]] == ["failure"]
+        assert [n.tag for n in cases[2]] == ["error"]
+
+
+def test_cli_junit_requires_out_and_keeps_json_default(tmp_path):
+    missing_out = cli("run", ROOT / "examples" / "passing.yaml", "--format", "junit", cwd=tmp_path)
+    assert missing_out.returncode == 2
+    assert not (tmp_path / "reports").exists()
+
+    bad_format = cli(
+        "run",
+        ROOT / "examples" / "passing.yaml",
+        "--format",
+        "invalid",
+        "--out",
+        tmp_path / "out.xml",
+        cwd=tmp_path,
+    )
+    assert bad_format.returncode == 2
+    assert not (tmp_path / "out.xml").exists()
+
+    default_json = tmp_path / "still-json.xml"
+    result = cli("run", ROOT / "examples" / "passing.yaml", "--out", default_json, cwd=tmp_path)
+    assert result.returncode == 0
+    assert json.loads(default_json.read_text(encoding="utf-8"))["schema_version"] == 1
+
+
+def test_cli_junit_invalid_suite_and_io_error_preserve_existing(tmp_path):
+    source = tmp_path / "invalid.json"
+    source.write_text("{}", encoding="utf-8")
+    existing = tmp_path / "existing.xml"
+    existing.write_text("keep-me", encoding="utf-8")
+    invalid_result = cli("run", source, "--format", "junit", "--out", existing, cwd=tmp_path)
+    assert invalid_result.returncode == 2
+    assert existing.read_text(encoding="utf-8") == "keep-me"
+
+    occupied = tmp_path / "occupied"
+    occupied.write_text("keep", encoding="utf-8")
+    io_result = cli(
+        "run",
+        ROOT / "examples" / "passing.yaml",
+        "--format",
+        "junit",
+        "--out",
+        occupied / "report.xml",
+        cwd=tmp_path,
+    )
+    assert io_result.returncode == 2
+    assert occupied.read_text(encoding="utf-8") == "keep"

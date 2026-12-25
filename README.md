@@ -73,7 +73,7 @@ agentguard run examples/failing.yaml --out reports/fail.json
 agentguard run examples/error.yaml --out reports/error.json
 ```
 
-Exit code **0** means all cases passed; **1** means at least one failed and none errored; **2** means configuration, execution or report-writing error. The error example has missing fixture latency and creates an ERROR report. Invalid configuration creates no new report; any previous report at that path remains unchanged and must not be treated as a fresh result. Omit `--out` to write `reports/run.json`.
+Exit code **0** means all cases passed; **1** means at least one failed and none errored; **2** means configuration, execution or report-writing error. The error example has missing fixture latency and creates an ERROR report. Invalid configuration creates no new report; any previous report at that path remains unchanged and must not be treated as a fresh result. Omit `--out` to write `reports/run.json`. For CI ingestion, pass `--format junit --out reports/junit.xml` (JSON stays the default regardless of file suffix, and `--out` is required with `--format junit`).
 
 ## Python SDK
 

@@ -7,8 +7,9 @@ All fixtures are synthetic and offline-only. They do not contact providers or ex
 Run from the repository root:
 
     python -m agentguard.cli run examples/mixed.yaml --out /tmp/mixed-report.json
+    python -m agentguard.cli run examples/mixed.yaml --format junit --out /tmp/mixed-report.xml
 
-The command writes a report and exits with code 2 because at least one case has an ERROR.
+The command writes a report (JSON by default, or redacted JUnit XML when `--format junit` is passed) and exits with code 2 because at least one case has an ERROR.
 
 Expected aggregate counts: PASS 1, FAIL 1, ERROR 1, TOTAL 3.
 
