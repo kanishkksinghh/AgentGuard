@@ -34,9 +34,14 @@ Trusted Python callers may pass an `EvidenceBudget` to `write_json_report(report
 
 Redaction runs before budget counting, so disallowed keys, raw strings, nested values, non-finite numbers, and oversized numbers are stripped first and never counted or exported. See [ADR-0003](adrs/0003-configurable-evidence-budget.md) for design details.
 
-## Proposed regression snapshot format
+## Regression snapshot format
 
-[ADR-0004](adrs/0004-regression-snapshot-format.md) proposes a versioned, redacted regression snapshot contract and migration policy (AG-31). It is a design-only proposal blocked on AG-20 and maintainer review; no snapshot API is implemented yet.
+`agentguard.contracts` defines `RegressionSnapshot`, `SnapshotCase`, and `SnapshotCaseCheck` (`snapshot_version: 1`), and `agentguard.reporting` exports `SnapshotError`, `create_snapshot`, `write_snapshot`, `load_snapshot`, and `migrate_snapshot` ([ADR-0004](adrs/0004-regression-snapshot-format.md)).
+
+- `create_snapshot(report)` derives a deterministic, redacted baseline strictly from a validated `SuiteReport`, preserving case and check order while omitting volatile `elapsed_ms`, `runner_version`, and per-check `evidence`.
+- `write_snapshot(snapshot, path)` writes sorted, indented UTF-8 JSON (`allow_nan=False`, trailing `\n`) atomically without overwriting existing files on validation or I/O errors.
+- `load_snapshot(path)` accepts `.json` files up to 256 KiB and depth 16, rejects duplicate keys, unknown fields, non-finite numbers, and unsupported versions, and fails closed with `SnapshotError`.
+- `migrate_snapshot(snapshot, target_version=1)` validates `v1 -> v1` no-op migrations and rejects unsupported versions, downgrades, or missing required fields without fabricating defaults. See [limitations](limitations.md#regression-snapshot-limitations) for compatibility boundaries and AG-20 status.
 
 For an executable PASS/FAIL/ERROR tour, see the [offline SDK notebook walkthrough](../examples/notebooks/README.md).
 
